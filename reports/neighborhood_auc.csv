@@ -1,10 +1,10 @@
 neighborhood,rows,rate,auc
-Dorchester,859,0.17,0.713
-Roxbury,606,0.205,0.697
-Allston / Brighton,500,0.188,0.689
-Greater Mattapan,328,0.216,0.669
-Jamaica Plain,269,0.264,0.749
-East Boston,230,0.17,0.693
-South Boston / South Boston Waterfront,189,0.169,0.711
-Hyde Park,171,0.17,0.733
-South End,151,0.179,0.62
+Dorchester,859,0.17,0.719
+Roxbury,606,0.205,0.705
+Allston / Brighton,500,0.188,0.685
+Greater Mattapan,328,0.216,0.652
+Jamaica Plain,269,0.264,0.778
+East Boston,230,0.17,0.692
+South Boston / South Boston Waterfront,189,0.169,0.708
+Hyde Park,171,0.17,0.717
+South End,151,0.179,0.652

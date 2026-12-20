@@ -7,7 +7,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
-from sklearn.model_selection import GridSearchCV, StratifiedKFold
+from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
@@ -37,7 +37,7 @@ def lookup_rates(train, test):
 
 
 def preprocess():
-    # counts are skewed (median 1, max 46), so log1p before scaling
+    # counts are skewed (median 1, max 60), so log1p before scaling
     log_scale = Pipeline(
         [
             ("log", FunctionTransformer(np.log1p, feature_names_out="one-to-one")),
@@ -56,10 +56,10 @@ def preprocess():
 def tune(name, train):
     model, grid = SEARCH[name]
     pipe = Pipeline([("prep", preprocess()), ("model", model)])
-    # train has one row per building, so plain stratified folds are enough
-    cv = StratifiedKFold(5, shuffle=True, random_state=SEED)
+    # a building shows up in several train folds, so keep each building in one cv fold
+    cv = StratifiedGroupKFold(5, shuffle=True, random_state=SEED)
     search = GridSearchCV(pipe, grid, cv=cv, scoring="neg_brier_score")
-    return search.fit(train[NUMERIC + CATEGORICAL], train["y"])
+    return search.fit(train[NUMERIC + CATEGORICAL], train["y"], groups=train["building_id"])
 
 
 def score(y, p, ref, boots=500):
