@@ -25,7 +25,7 @@ def horizon_days(last_open, last_cutoff):
 
 def mode(s):
     s = s.dropna()
-    return s.mode().iat[0] if len(s) else "unknown"
+    return s.mode().iat[0] if len(s) else None
 
 
 def make_fold(cases, cutoff, horizon, split):
@@ -62,6 +62,8 @@ def build():
     horizon = horizon_days(last_open, TEST_CUTOFF)
     folds = [(c, "train") for c in TRAIN_CUTOFFS] + [(TEST_CUTOFF, "test")]
     table = pd.concat([make_fold(cases, c, horizon, s) for c, s in folds], ignore_index=True)
+    # a building whose cases all lack a neighborhood
+    table = table.dropna(subset=["neighborhood"])
     OUT.parent.mkdir(parents=True, exist_ok=True)
     table.to_parquet(OUT, index=False)
     print(f"{len(cases)} cases, {cases['building_id'].nunique()} buildings, horizon {horizon} days")
