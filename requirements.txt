@@ -1,0 +1,7 @@
+pandas==3.1.2
+pyarrow==26.0.1
+numpy==2.5.5
+scikit-learn==1.10.0
+matplotlib==3.11.2
+huggingface_hub==2.8.0
+pytest==9.2.0
