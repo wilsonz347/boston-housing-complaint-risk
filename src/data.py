@@ -5,10 +5,9 @@ import pandas as pd
 
 RAW = Path("data/raw")
 REPO = "fmazzoni/boston311-data"
-YEARS = (2023, 2024, 2025)
+YEARS = range(2020, 2026)
 COLUMNS = [
     "open_dt",
-    "closed_dt",
     "subject",
     "reason",
     "type",
@@ -47,7 +46,9 @@ ADDRESS = re.compile(r"^(\d+)[A-Z]?(?:\s*-\s*\d+[A-Z]?)?\s+(.+)$")
 
 
 def filename(year):
-    return f"Download resource 311 Service Requests - {year}.parquet"
+    # upstream capitalization changes after 2022
+    name = "SERVICE REQUESTS" if year <= 2022 else "Service Requests"
+    return f"Download resource 311 {name} - {year}.parquet"
 
 
 def download():
@@ -83,7 +84,7 @@ def load():
     # intersections and street-only rows get no id and are dropped
     df["building_id"] = building_id(df["location_street_name"], df["location_zipcode"])
     df = df.dropna(subset=["building_id"])
-    return df[["building_id", "open_dt", "closed_dt", "group", "neighborhood"]], last_open
+    return df[["building_id", "open_dt", "group", "neighborhood"]], last_open
 
 
 if __name__ == "__main__":
