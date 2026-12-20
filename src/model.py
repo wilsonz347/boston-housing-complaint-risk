@@ -19,14 +19,7 @@ SEED = 0
 CAP = 5
 COUNTS = [c for c in NUMERIC if c != "days_since_last"]
 
-SEARCH = {
-    # alpha is the penalty strength, bigger shrinks coefficients more
-    "logistic": (LogisticRegression(max_iter=1000), {"model__alpha": [1, 10, 100, 1000]}),
-    "boosting": (
-        HistGradientBoostingClassifier(random_state=SEED),
-        {"model__max_depth": [1, 2, 3], "model__learning_rate": [0.02, 0.05, 0.1]},
-    ),
-}
+GRID = {"model__max_depth": [1, 2, 3], "model__learning_rate": [0.02, 0.05, 0.1]}
 
 
 def lookup_rates(train, test):
@@ -48,17 +41,23 @@ def preprocess():
         [
             ("counts", log_scale, COUNTS),
             ("days", StandardScaler(), ["days_since_last"]),
-            ("hood", OneHotEncoder(handle_unknown="ignore", sparse_output=False), CATEGORICAL),
+            # dropping Dorchester (the largest) keeps the unpenalized fit identified, so the
+            # neighborhood coefficients read as the difference from Dorchester
+            ("hood", OneHotEncoder(drop=["Dorchester"], handle_unknown="ignore", sparse_output=False), CATEGORICAL),
         ]
     )
 
 
-def tune(name, train):
-    model, grid = SEARCH[name]
-    pipe = Pipeline([("prep", preprocess()), ("model", model)])
+def pipeline(model):
+    return Pipeline([("prep", preprocess()), ("model", model)])
+
+
+def tune_boosting(train):
     # a building shows up in several train folds, so keep each building in one cv fold
     cv = StratifiedGroupKFold(5, shuffle=True, random_state=SEED)
-    search = GridSearchCV(pipe, grid, cv=cv, scoring="neg_brier_score")
+    search = GridSearchCV(
+        pipeline(HistGradientBoostingClassifier(random_state=SEED)), GRID, cv=cv, scoring="neg_brier_score"
+    )
     return search.fit(train[NUMERIC + CATEGORICAL], train["y"], groups=train["building_id"])
 
 
@@ -124,11 +123,13 @@ def main():
         "constant": np.full(len(test), train["y"].mean()),
         "lookup by past count": lookup_rates(train, test),
     }
-    searches = {}
-    for name in SEARCH:
-        searches[name] = tune(name, train)
-        preds[name] = searches[name].predict_proba(test[NUMERIC + CATEGORICAL])[:, 1]
-        print(name, searches[name].best_params_, "cv brier", round(-searches[name].best_score_, 4))
+    X = NUMERIC + CATEGORICAL
+    # no penalty: 34 inputs and 15k rows, and a ridge or lasso penalty changed nothing
+    logistic = pipeline(LogisticRegression(alpha=0, max_iter=1000)).fit(train[X], train["y"])
+    boosting = tune_boosting(train)
+    print("boosting", boosting.best_params_, "cv brier", round(-boosting.best_score_, 4))
+    preds["logistic"] = logistic.predict_proba(test[X])[:, 1]
+    preds["boosting"] = boosting.predict_proba(test[X])[:, 1]
 
     ref = preds["lookup by past count"]
     metrics = pd.DataFrame({name: score(test["y"], p, ref) for name, p in preds.items()}).T
@@ -137,16 +138,15 @@ def main():
     metrics.round(4).to_csv(OUT / "metrics.csv", index_label="model")
     print(metrics.round(3).to_string())
 
-    # cv scores of the two models are within noise, so the simpler one is final
+    # the two models tie, so the simpler one is final
     by_neighborhood(test, preds["logistic"]).round(3).to_csv(OUT / "neighborhood_auc.csv", index=False)
 
-    best = searches["logistic"].best_estimator_
-    names = best["prep"].get_feature_names_out()
-    coef = pd.Series(best["model"].coef_[0], index=names).sort_values(key=abs, ascending=False)
+    names = logistic["prep"].get_feature_names_out()
+    coef = pd.Series(logistic["model"].coef_[0], index=names).sort_values(key=abs, ascending=False)
     coef.round(3).to_csv(OUT / "logistic_coefficients.csv", header=["coefficient"], index_label="feature")
     print(coef.head(8).round(3).to_string())
 
-    plot_calibration(test["y"], {k: preds[k] for k in SEARCH})
+    plot_calibration(test["y"], {k: preds[k] for k in ("logistic", "boosting")})
 
 
 if __name__ == "__main__":

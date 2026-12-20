@@ -1,35 +1,33 @@
 feature,coefficient
-hood__neighborhood_West Roxbury,-0.38
-counts__conditions_365d,0.377
-hood__neighborhood_East Boston,-0.321
-hood__neighborhood_Mattapan,0.273
-hood__neighborhood_Beacon Hill,-0.258
-hood__neighborhood_Downtown / Financial District,-0.251
-hood__neighborhood_Mission Hill,0.234
-days__days_since_last,-0.221
-hood__neighborhood_Roxbury,0.207
-counts__cases_365d,0.201
-hood__neighborhood_Boston,-0.197
-hood__neighborhood_Allston,-0.189
-hood__neighborhood_Fenway / Kenmore / Audubon Circle / Longwood,0.188
-counts__heat_365d,0.188
-hood__neighborhood_Greater Mattapan,0.175
-hood__neighborhood_Charlestown,0.163
-counts__pests_365d,0.146
-counts__moisture_air_365d,0.144
-counts__cases_90d,0.124
-counts__utilities_365d,0.095
-hood__neighborhood_Allston / Brighton,-0.094
-hood__neighborhood_South End,-0.09
-hood__neighborhood_Back Bay,0.057
-hood__neighborhood_South Boston,0.051
-hood__neighborhood_South Boston / South Boston Waterfront,-0.051
-counts__cases_180d,-0.047
-hood__neighborhood_Dorchester,0.045
-counts__occupancy_rental_365d,0.036
-hood__neighborhood_Roslindale,-0.022
-hood__neighborhood_Brighton,0.018
-counts__safety_365d,0.017
-hood__neighborhood_unknown,-0.011
-hood__neighborhood_Hyde Park,-0.007
-hood__neighborhood_Jamaica Plain,-0.006
+hood__neighborhood_West Roxbury,-0.528
+hood__neighborhood_Mattapan,0.417
+hood__neighborhood_Beacon Hill,-0.415
+hood__neighborhood_East Boston,-0.398
+counts__conditions_365d,0.395
+hood__neighborhood_Downtown / Financial District,-0.378
+hood__neighborhood_Allston,-0.325
+hood__neighborhood_Boston,-0.284
+hood__neighborhood_Mission Hill,0.228
+days__days_since_last,-0.227
+counts__heat_365d,0.199
+counts__cases_365d,0.182
+hood__neighborhood_Fenway / Kenmore / Audubon Circle / Longwood,0.181
+hood__neighborhood_Roxbury,0.165
+counts__pests_365d,0.162
+hood__neighborhood_Charlestown,0.158
+hood__neighborhood_Allston / Brighton,-0.155
+counts__moisture_air_365d,0.15
+hood__neighborhood_South End,-0.146
+hood__neighborhood_Greater Mattapan,0.134
+counts__cases_90d,0.123
+counts__utilities_365d,0.103
+hood__neighborhood_South Boston / South Boston Waterfront,-0.096
+hood__neighborhood_Roslindale,-0.067
+counts__cases_180d,-0.052
+hood__neighborhood_Jamaica Plain,-0.05
+hood__neighborhood_Hyde Park,-0.046
+counts__occupancy_rental_365d,0.043
+hood__neighborhood_Back Bay,0.028
+hood__neighborhood_South Boston,0.027
+counts__safety_365d,0.019
+hood__neighborhood_Brighton,-0.002
