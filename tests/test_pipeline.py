@@ -12,11 +12,10 @@ B = "2 B ST|02124"
 
 def cases(rows):
     df = pd.DataFrame(rows)
-    for col, default in [("closed_dt", pd.NaT), ("group", "heat"), ("neighborhood", "Dorchester")]:
+    for col, default in [("group", "heat"), ("neighborhood", "Dorchester")]:
         if col not in df:
             df[col] = default
     df["open_dt"] = pd.to_datetime(df["open_dt"])
-    df["closed_dt"] = pd.to_datetime(df["closed_dt"])
     return df
 
 
@@ -65,15 +64,6 @@ def test_cases_after_the_cutoff_do_not_change_features():
     t1, t2 = fold(before), fold(after)
     assert list(t2.index) == [A]
     pd.testing.assert_frame_equal(t1[NUMERIC], t2[NUMERIC])
-
-
-def test_case_closed_after_the_cutoff_counts_as_open_then():
-    rows = [
-        {"building_id": A, "open_dt": "2023-06-01", "closed_dt": "2024-03-01"},
-        {"building_id": A, "open_dt": "2023-07-01", "closed_dt": "2023-07-05"},
-        {"building_id": A, "open_dt": "2023-08-01"},
-    ]
-    assert fold(rows).loc[A, "open_at_cutoff"] == 2
 
 
 def test_windows_are_nested():

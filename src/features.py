@@ -5,14 +5,15 @@ import pandas as pd
 from src.data import GROUPS, load
 
 OUT = Path("data/processed/table.parquet")
-CUTOFFS = {"train": "2024-01-01", "test": "2025-01-01"}
+TRAIN_CUTOFFS = ["2021-01-01", "2022-01-01", "2023-01-01", "2024-01-01"]
+TEST_CUTOFF = "2025-01-01"
 WINDOWS = (90, 180, 365)
 
 GROUP_NAMES = sorted(set(GROUPS.values()))
 NUMERIC = (
     [f"cases_{d}d" for d in WINDOWS]
     + [f"{g}_365d" for g in GROUP_NAMES]
-    + ["open_at_cutoff", "days_since_last"]
+    + ["days_since_last"]
 )
 CATEGORICAL = ["neighborhood"]
 
@@ -42,9 +43,6 @@ def make_fold(cases, cutoff, horizon, split):
     by_group = by_group.reindex(columns=GROUP_NAMES, fill_value=0).add_suffix("_365d")
     out = out.join(by_group)
 
-    # the data is a later snapshot, so a case closed on or after the cutoff was still open then
-    still_open = past["closed_dt"].isna() | (past["closed_dt"] >= cutoff)
-    out["open_at_cutoff"] = past[still_open].groupby("building_id").size()
     out["days_since_last"] = (cutoff - by_building["open_dt"].max()).dt.days
     out["neighborhood"] = by_building["neighborhood"].agg(mode)
 
@@ -60,12 +58,14 @@ def make_fold(cases, cutoff, horizon, split):
 
 def build():
     cases, last_open = load()
-    horizon = horizon_days(last_open, max(CUTOFFS.values()))
-    table = pd.concat([make_fold(cases, c, horizon, s) for s, c in CUTOFFS.items()], ignore_index=True)
+    # every fold uses the same window length, which also keeps the season the same
+    horizon = horizon_days(last_open, TEST_CUTOFF)
+    folds = [(c, "train") for c in TRAIN_CUTOFFS] + [(TEST_CUTOFF, "test")]
+    table = pd.concat([make_fold(cases, c, horizon, s) for c, s in folds], ignore_index=True)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     table.to_parquet(OUT, index=False)
     print(f"{len(cases)} cases, {cases['building_id'].nunique()} buildings, horizon {horizon} days")
-    print(table.groupby("split")["y"].agg(rows="size", rate="mean").round(3))
+    print(table.groupby(["split", "cutoff"])["y"].agg(rows="size", rate="mean").round(3))
     return table
 
 
